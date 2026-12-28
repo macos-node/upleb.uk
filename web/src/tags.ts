@@ -30,6 +30,5 @@ export const SAME_AS: Record<string, string> = {
 /** Tags to add to repos whose announcement doesn't carry them yet. Remove a
  *  line once the repo has been re-announced with the tag itself. */
 export const EXTRA: Record<string, string[]> = {
-  ndisc: ["n-suite"],
   nips: ["nostr"],
 };
