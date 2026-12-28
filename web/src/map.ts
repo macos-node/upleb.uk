@@ -39,9 +39,18 @@ export function createMap(root: SVGSVGElement, onPick: (id: string | null) => vo
   const resize = () => {
     const box = root.getBoundingClientRect();
     if (!box.width || (box.width === width && box.height === height)) return;
+    recentre((box.width - width) / 2, (box.height - height) / 2);
     width = box.width;
     height = box.height;
     arrange();
+  };
+  // Carry the layout along when the middle moves: the forces that hold it there
+  // are too gentle to bring it all the way by themselves.
+  const recentre = (dx: number, dy: number) => {
+    for (const n of nodes) {
+      n.x = (n.x ?? 0) + dx;
+      n.y = (n.y ?? 0) + dy;
+    }
   };
   // Sets the forces for the space there is, less what an open card covers.
   const arrange = () => {
@@ -221,6 +230,7 @@ export function createMap(root: SVGSVGElement, onPick: (id: string | null) => vo
     },
     cover(px: number) {
       if (px === covered) return;
+      recentre((covered - px) / 2, 0);
       covered = px;
       arrange();
     },

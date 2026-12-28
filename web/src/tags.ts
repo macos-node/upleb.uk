@@ -31,11 +31,5 @@ export const SAME_AS: Record<string, string> = {
  *  line once the repo has been re-announced with the tag itself. */
 export const EXTRA: Record<string, string[]> = {
   ndisc: ["n-suite"],
-  ntree: ["n-suite"],
-  nsmpl: ["n-suite"],
-  nplay: ["n-suite"],
-  nview: ["n-suite"],
-  nping: ["n-suite"],
-  nid: ["n-suite"],
   nips: ["nostr"],
 };
