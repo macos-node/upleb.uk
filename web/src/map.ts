@@ -72,7 +72,8 @@ export function createMap(root: SVGSVGElement, onPick: (id: string | null) => vo
   const place = (t: number) => {
     const at = new Map<string, [number, number]>();
     for (const n of nodes) {
-      const side = Math.max(n.r + 8, 34);
+      // Room for half the label (13px monospace, about 8px a letter) and the drift.
+      const side = Math.max(n.r + 8, n.label.length * 4 + 8);
       n.x = Math.max(side, Math.min(width - covered - side, n.x ?? 0));
       n.y = Math.max(n.r + 8, Math.min(height - n.r - 24, n.y ?? 0));
       // A slow drift on top of the settled layout.
