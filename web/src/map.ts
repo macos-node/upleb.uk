@@ -188,19 +188,22 @@ export function createMap(root: SVGSVGElement, onPick: (id: string | null) => vo
       for (const n of nodes) if (!keep.has(n.id)) n.el.remove();
       const changed = keep.size !== nodes.length || nodes.some((n) => !keep.has(n.id));
       nodes = [...keep.values()];
+      const stubs = new Set(graph.repos.filter((r) => r.stub).map((r) => r.id));
       for (const h of hubs) {
         const n = keep.get(h.id)!;
-        n.count!.textContent = folded.has(h.id) ? `+${h.repos.length}` : String(h.repos.length);
-        n.el.setAttribute("aria-label", `${h.kind} ${h.tag}, ${h.repos.length} repos`);
+        const count = h.repos.filter((id) => !stubs.has(id)).length;
+        n.count!.textContent = folded.has(h.id) ? `+${h.repos.length}` : String(count);
+        n.el.setAttribute("aria-label", `${h.kind} ${h.tag}, ${count} repos`);
       }
       for (const r of repos) {
         const n = keep.get(r.id)!;
-        n.el.setAttribute("aria-label", `repository ${r.name}`);
+        n.el.setAttribute("aria-label", r.stub ? `${r.name}, in development` : `repository ${r.name}`);
+        n.el.classList.toggle("stub", !!r.stub);
         n.el.querySelector(".label")!.textContent = r.name;
       }
       lines.replaceChildren();
       const pairs = hubs.flatMap((h) => h.repos.filter((id) => shown.has(id)).map((id) => ({ h, id })));
-      links = pairs.map(({ h, id }) => ({ source: keep.get(h.id)!, target: keep.get(id)!, kind: h.kind, el: lines.appendChild(svg("line", `line ${h.kind}`)) }));
+      links = pairs.map(({ h, id }) => ({ source: keep.get(h.id)!, target: keep.get(id)!, kind: h.kind, el: lines.appendChild(svg("line", `line ${h.kind}${stubs.has(id) ? " stub" : ""}`)) }));
       const tied = new Set(links.flatMap((l) => [l.source, l.target]));
       loose = new Set(nodes.filter((n) => n.kind === "repo" && !tied.has(n)));
       arrange();

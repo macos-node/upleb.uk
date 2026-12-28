@@ -2,6 +2,7 @@ import "./style.css";
 import { buildGraph, type Graph, type Hub, type Repo } from "./graph";
 import { createMap } from "./map";
 import { watchRepos, type RelayState } from "./relay";
+import { STUBS } from "./stubs";
 import type { HubKind } from "./tags";
 
 const RELAY = (import.meta.env.DEV && new URLSearchParams(location.search).get("relay")) || "wss://git.upleb.uk";
@@ -64,7 +65,20 @@ function tagButtons(repo: Repo) {
   }));
 }
 
+const published = (repos: Repo[]) => repos.filter((r) => !r.stub).length;
+/** "10 repos · 2 in development" */
+const tally = (repos: Repo[]) =>
+  [plural(published(repos), "repo"), repos.length > published(repos) && `${repos.length - published(repos)} in development`].filter(Boolean).join(" · ");
+
 function repoBody(repo: Repo) {
+  if (repo.stub)
+    return [
+      h("p", { className: "stage-note", textContent: "in development" }),
+      h("p", { className: "about", textContent: repo.description }),
+      tagButtons(repo),
+      h("p", { className: "meta", textContent: "Not released yet, and the source is not public." }),
+      repo.web && h("p", { className: "links" }, link(repo.web, "about " + repo.name)),
+    ];
   return [
     h("p", { className: "about", textContent: repo.description || "No description." }),
     field("npub", repo.npub, "npub"),
@@ -95,7 +109,7 @@ function drawCard() {
   };
   card.replaceChildren(
     h("div", { className: "head" }, h("h2", { textContent: hub!.tag }), close),
-    h("p", { className: "meta", textContent: `${hub!.kind} · ${plural(names.length, "repo")}` }),
+    h("p", { className: "meta", textContent: `${hub!.kind} · ${tally(names)}` }),
     h("div", { className: "members" }, ...names.map((r) => h("button", {
       type: "button", textContent: r.name,
       onclick: () => {
@@ -128,13 +142,13 @@ function drawList() {
 function draw() {
   const msg = $<HTMLElement>("message");
   msg.className = `message ${relay}`;
-  msg.textContent = graph?.repos.length ? "" : relay === "down" ? "can't reach git.upleb.uk · trying again…"
+  msg.textContent = graph && published(graph.repos) ? "" : relay === "down" ? "can't reach git.upleb.uk · trying again…"
     : graph ? "no repositories published yet" : "loading from git.upleb.uk…";
   const chip = $<HTMLElement>("relay");
   chip.className = `relay ${relay}`;
   chip.textContent = `git.upleb.uk${relay === "down" ? " · can't be reached" : ""}`;
   chip.title = relay === "live" ? "Connected: new repos appear by themselves" : relay;
-  $<HTMLElement>("count").textContent = graph ? plural(graph.repos.length, "repo") : "";
+  $<HTMLElement>("count").textContent = graph ? tally(graph.repos) : "";
   for (const v of ["map", "list"] as const) $<HTMLElement>(`view-${v}`).setAttribute("aria-pressed", String(view === v));
   $<HTMLElement>("map").classList.toggle("off", view !== "map");
   $<HTMLElement>("list").hidden = view !== "list";
@@ -168,4 +182,4 @@ $<HTMLElement>("view-list").onclick = () => setView("list");
 addEventListener("keydown", (e) => e.key === "Escape" && picked && pick(null));
 
 draw();
-watchRepos(RELAY, (events) => { graph = buildGraph(events); draw(); }, (s) => { relay = s; draw(); });
+watchRepos(RELAY, (events) => { graph = buildGraph(events, STUBS); draw(); }, (s) => { relay = s; draw(); });

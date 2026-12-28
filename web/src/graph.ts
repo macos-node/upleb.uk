@@ -1,4 +1,5 @@
 import { npubEncode } from "nostr-tools/nip19";
+import type { Stub } from "./stubs";
 import { EXTRA, KNOWN, SAME_AS, type HubKind } from "./tags";
 
 export type NostrEvent = {
@@ -22,6 +23,7 @@ export type Repo = {
   tags: string[];
   release: string | null;
   updatedAt: number;
+  stub?: boolean; // in development: no code here yet, see stubs.ts
 };
 
 export type Hub = { id: string; tag: string; kind: HubKind; repos: string[] };
@@ -88,9 +90,16 @@ export function parseRepo(ann: NostrEvent, state?: NostrEvent): Repo | null {
   };
 }
 
+function stubRepo(s: Stub): Repo {
+  return {
+    id: `stub:${s.name}`, d: s.name, name: s.name, npub: "", description: s.description, web: safeHttps(s.web),
+    cloneNostr: "", cloneHttps: null, browse: "", tags: s.tags.map(normaliseTag).sort(), release: null, updatedAt: 0, stub: true,
+  };
+}
+
 const ORDER: Record<HubKind, number> = { project: 0, protocol: 1, type: 2 };
 
-export function buildGraph(events: Iterable<NostrEvent>): Graph {
+export function buildGraph(events: Iterable<NostrEvent>, stubs: Stub[] = []): Graph {
   // Both kinds are replaceable: the newest per author and name wins.
   const newest = new Map<string, NostrEvent>();
   for (const e of events) {
@@ -105,6 +114,8 @@ export function buildGraph(events: Iterable<NostrEvent>): Graph {
     const repo = parseRepo(e, newest.get(`${STATE}:${e.pubkey}:${first(e, "d")}`));
     if (repo) repos.push(repo);
   }
+  const real = new Set(repos.map((r) => r.d));
+  repos.push(...stubs.filter((s) => !real.has(s.name)).map(stubRepo));
   repos.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 
   const byTag = new Map<string, string[]>();

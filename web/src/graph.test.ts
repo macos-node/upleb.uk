@@ -32,6 +32,13 @@ describe("buildGraph", () => {
   it("two owners' repos of one name stay apart", () => {
     expect(buildGraph([ann("a"), ann("a", [], { pubkey: "5d807e4ef06d24036b99c9a9fc0608b4c61070dcb56a95865f0ee3cff7b6cf8d" })]).repos).toHaveLength(2);
   });
+  it("a stub joins its project, and gives way to the real repo", () => {
+    const stub = { name: "soon", description: "", tags: ["n-suite"], web: "https://nfunc.xyz/soon" };
+    const before = buildGraph([ann("one", ["n-suite"])], [stub]);
+    expect(hub(before, "n-suite")?.repos).toContain("stub:soon");
+    const after = buildGraph([ann("one", ["n-suite"]), ann("soon", ["n-suite"])], [stub]);
+    expect(after.repos.map((r) => [r.name, !!r.stub])).toEqual([["one", false], ["soon", false]]);
+  });
   it("drops links that are not https", () => {
     const [r] = buildGraph([ann("a", [], {}, [["web", "javascript:alert(1)"], ["clone", "file://git.upleb.uk/x"]])]).repos;
     expect([r.web, r.cloneHttps]).toEqual([null, null]);
