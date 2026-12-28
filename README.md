@@ -20,7 +20,19 @@ Pure static CSS/HTML + a one-time bootstrap shell script. Sits in front of cgit 
 
 _No dev server — edit the CSS/HTML directly and re-deploy._
 
-## Build + deploy
+## Front page
+
+`web/` is the front page: a map of the repositories, linked by the hashtags in
+their NIP-34 announcements. It reads `wss://git.upleb.uk` in the browser, so a
+newly announced repo appears by itself. `web/src/tags.ts` says which tags are
+projects, protocols and types. cgit serves everything below the front page.
+
+```bash
+cd web && npm install && npm run dev   # preview
+./deploy.sh                            # build, test, upload, check
+```
+
+## Build + deploy (cgit theme)
 
 There is no deploy script: the files go to paths only root can write, root
 login is off, and `sudo` asks for a password. Copy them to the deploy user's

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>upleb.uk — git via nostr</title>
+    <meta name="description" content="Public git repositories on git.upleb.uk, mapped by project." />
+    <meta name="theme-color" content="#0d1117" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+  </head>
+  <body>
+    <nav class="top">
+      <div class="wrap">
+        <span class="brand">upleb</span>
+        <a href="https://glmps.upleb.uk">glmps</a>
+        <span id="relay" class="relay" role="status"></span>
+        <a class="gh" href="https://github.com/macos-node/upleb.uk" target="_blank" rel="noopener noreferrer">source</a>
+      </div>
+    </nav>
+    <main class="wrap">
+      <header class="hero">
+        <h1>upleb.uk</h1>
+        <p id="count"></p>
+        <div class="views" role="group" aria-label="View">
+          <button id="view-map" type="button">map</button>
+          <button id="view-list" type="button">list</button>
+        </div>
+      </header>
+      <div id="kinds" class="kinds" role="group" aria-label="Link repos by"></div>
+      <p id="message" class="message" role="status"></p>
+      <div class="stage">
+        <svg id="map" role="group" aria-label="Map of repositories and what links them"></svg>
+        <div id="list"></div>
+        <aside id="card" hidden></aside>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
