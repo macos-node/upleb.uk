@@ -3,10 +3,11 @@ import {
   type Simulation, type SimulationLinkDatum, type SimulationNodeDatum,
 } from "d3-force";
 import type { Graph, Hub } from "./graph";
+import { ICONS } from "./icons";
 import type { HubKind } from "./tags";
 
 type Kind = HubKind | "repo";
-type Node = SimulationNodeDatum & { id: string; kind: Kind; label: string; r: number; phase: number; el: SVGGElement; count: SVGTextElement | null };
+type Node = SimulationNodeDatum & { id: string; kind: Kind; label: string; r: number; phase: number; el: SVGGElement; count: SVGTextContentElement | null };
 type Link = SimulationLinkDatum<Node> & { kind: HubKind; el: SVGLineElement };
 
 const NS = "http://www.w3.org/2000/svg";
@@ -115,10 +116,19 @@ export function createMap(root: SVGSVGElement, onPick: (id: string | null) => vo
     dot.setAttribute("r", String(r));
     const text = svg("text", "label");
     text.textContent = label;
-    text.setAttribute("y", kind === "project" ? "0" : String(r + 16));
-    el.append(hit, dot, text);
-    let count: SVGTextElement | null = null;
-    if (kind !== "repo") {
+    const icon = kind === "repo" ? undefined : ICONS[label];
+    text.setAttribute("y", kind === "project" && !icon ? "0" : String(r + 16));
+    let count: SVGTextContentElement | null = null;
+    if (icon) {
+      // The icon fills the circle, so the count follows the name underneath.
+      const image = new DOMParser().parseFromString(icon, "image/svg+xml").documentElement;
+      image.setAttribute("class", "icon");
+      for (const [k, v] of Object.entries({ x: -r, y: -r, width: 2 * r, height: 2 * r })) image.setAttribute(k, String(v));
+      el.classList.add("iconed");
+      el.append(hit, image, dot, text);
+      text.append(" ", (count = svg("tspan", "count")));
+    } else el.append(hit, dot, text);
+    if (kind !== "repo" && !count) {
       count = svg("text", "count");
       count.setAttribute("y", kind === "project" ? "17" : "4");
       el.append(count);
@@ -198,6 +208,7 @@ export function createMap(root: SVGSVGElement, onPick: (id: string | null) => vo
       }
       for (const r of repos) {
         const n = keep.get(r.id)!;
+        n.el.classList.toggle("member", graph.hubs.some((h) => h.kind === "project" && h.repos.includes(r.id)));
         n.el.setAttribute("aria-label", r.stub ? `${r.name}, in development` : `repository ${r.name}`);
         n.el.classList.toggle("stub", !!r.stub);
         n.el.querySelector(".label")!.textContent = r.name;

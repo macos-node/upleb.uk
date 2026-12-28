@@ -1,6 +1,6 @@
 :root {
   --bg: #0d1117; --card: #131d2a; --line: #1e2d3d; --fg: #c9d1d9; --muted: #8b99ab;
-  --project: #ff7849; --type: #ffb347; --protocol: #7fa3c7;
+  --project: #ff7849; --accent: #ffb69e; --type: #ffb347; --protocol: #7fa3c7;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -50,17 +50,24 @@ h1 { margin: 0; font: 700 26px/1 var(--sans); letter-spacing: -.025em; backgroun
 .hit { fill: transparent; }
 .dot { fill: var(--card); stroke: var(--c); stroke-width: 1.5; transition: fill .2s; }
 .repo { --c: var(--fg); }
-.repo .dot { fill: var(--fg); }
+.node.stub { --c: var(--muted); }
+/* A project and what belongs to it: its orange, and the accent when pointed at. */
+.node.member { --c: var(--project); }
+.node.iconed:is(:hover, .picked), .node.member:is(:hover, .picked) { --c: var(--accent); }
+.repo .dot { fill: var(--c); }
+.icon { color: var(--c); transition: color .2s; pointer-events: none; }
 .label, .count { text-anchor: middle; fill: var(--fg); font-size: 13px; user-select: none; -webkit-user-select: none; }
-.node:not(.project) .label { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+.node:not(.project) .label, .iconed .label { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
 .protocol .label, .type .label { fill: var(--c); font-size: 12px; }
 .count { fill: var(--muted); font-size: 12px; }
 .node:hover .dot, .node.picked .dot { stroke: #fff; }
+.node.member .dot { stroke: var(--c); }
+.node.iconed .dot { fill: transparent; stroke: transparent; }
 .node:focus-visible .dot { stroke: var(--type); stroke-width: 4; }
-.stub .dot { fill: var(--bg); stroke: var(--muted); stroke-dasharray: 3 3; }
+.stub .dot { fill: var(--bg); stroke: var(--c); stroke-dasharray: 3 3; }
 .stub .label { fill: var(--muted); }
 .line.stub { stroke-dasharray: 4 5; }
-.repo.picked .dot { fill: var(--project); }
+.repo.picked:not(.member) .dot { fill: #fff; }
 .focused .node:not(.near) { opacity: .25; }
 .focused .line:not(.near) { opacity: .15; }
 .focused .line.near { stroke-opacity: 1; }
