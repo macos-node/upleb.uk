@@ -52,8 +52,11 @@ export function normaliseTag(raw: string): string {
 /** The newest plain release (v1.2.3) named in the repo's state event. */
 export function latestRelease(state: NostrEvent | undefined): string | null {
   let best: { v: number[]; name: string } | null = null;
+  // A repo that holds several things tags them by name: ntune-v0.3.2.
+  const own = state ? `refs/tags/${first(state, "d")}-` : "";
   for (const [ref] of state?.tags ?? []) {
-    const m = /^refs\/tags\/(v?(\d+)\.(\d+)\.(\d+))$/.exec(ref ?? "");
+    const tag = ref?.startsWith(own) ? `refs/tags/${ref.slice(own.length)}` : ref;
+    const m = /^refs\/tags\/(v?(\d+)\.(\d+)\.(\d+))$/.exec(tag ?? "");
     if (!m) continue;
     const v = [Number(m[2]), Number(m[3]), Number(m[4])];
     const diff = best ? v[0] - best.v[0] || v[1] - best.v[1] || v[2] - best.v[2] : 1;

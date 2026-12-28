@@ -45,3 +45,8 @@ it("picks the newest plain release", () => {
   const refs = ["v0.9.0", "v0.10.0", "v0.11.0-beta.1", "v0.10.0^{}"].map((t) => [`refs/tags/${t}`, "x"]);
   expect(latestRelease({ ...ann("a", [], { kind: STATE }), tags: refs })).toBe("v0.10.0");
 });
+
+it("a tag named after the repo counts as its release, another name's does not", () => {
+  const refs = ["ntune-v0.3.1", "ntune-v0.3.2", "ntune-v0.4.0-beta.1", "other-v9.0.0"].map((t) => [`refs/tags/${t}`, "x"]);
+  expect(latestRelease({ ...ann("ntune", [], { kind: STATE }), tags: [["d", "ntune"], ...refs] })).toBe("v0.3.2");
+});
