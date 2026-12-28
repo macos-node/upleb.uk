@@ -32,6 +32,10 @@ cd web && npm install && npm run dev   # preview
 ./deploy.sh                            # build, test, upload, check
 ```
 
+Everything below the front page asks for a cookie first (`web/public/gate.html`,
+switched on by `nginx-upleb-gate.conf` and the marked lines in the vhost). It
+keeps crawlers that run no scripts away from cgit; the map sets the cookie itself.
+
 ## Build + deploy (cgit theme)
 
 There is no deploy script: the files go to paths only root can write, root

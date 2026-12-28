@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>upleb.uk</title>
+<style>body{margin:0;background:#0d1117;color:#c9d1d9;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}p{max-width:34em;margin:20vh auto 0;padding:0 24px}a{color:#ffb347}</style>
+<p id="m">Opening the code pages…</p>
+<noscript><p>The code pages need JavaScript and cookies, which keeps crawlers off this small server. Cloning from git.upleb.uk needs neither.</p></noscript>
+<script>
+// Shown by nginx in place of a code page until this cookie exists (ops: gate.sh).
+document.cookie = "upleb_ok=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+var had = document.cookie.indexOf("upleb_ok=1") >= 0, last = 0;
+try { last = +sessionStorage.getItem("gate") || 0; sessionStorage.setItem("gate", Date.now()); } catch (e) { had = false; }
+if (had && Date.now() - last > 10000) location.reload();
+else document.getElementById("m").textContent = had
+  ? "The code page did not open. Please reload in a moment."
+  : "The code pages need cookies, which keeps crawlers off this small server. Allow them for upleb.uk and reload. Cloning from git.upleb.uk needs none.";
+</script>
+</html>

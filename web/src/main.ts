@@ -22,6 +22,10 @@ const link = (href: string, text: string) => h("a", { href, textContent: text, t
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const day = (s: number) => new Date(s * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
+// The code pages ask for this cookie before they open, to keep crawlers out;
+// setting it here means "browse code" skips that step (public/gate.html).
+document.cookie = "upleb_ok=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+
 let graph: Graph | null = null;
 let relay: RelayState = "connecting";
 let picked: string | null = null;
